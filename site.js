@@ -3,11 +3,12 @@ const C=window.MP||{};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug=s=>String(s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const BASE=location.origin+location.pathname.replace(/\/[^/]*$/,"")+"/";
+const BASE=window.MP_PRE?location.origin+"/":location.origin+location.pathname.replace(/\/[^/]*$/,"")+"/";
 try{if(localStorage.getItem("mp_theme")==="light")document.documentElement.classList.add("lt")}catch(e){}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__ip=e});
 const norm=s=>String(s||"").toLowerCase().replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const app=$("#app"),qs=new URLSearchParams(location.search),P=document.body.dataset.page;
+if(window.MP_PRE)Object.entries(MP_PRE).forEach(([k,v])=>qs.set(k,v));
 if(document.body.dataset.s)qs.set("s",document.body.dataset.s);if(document.body.dataset.id)qs.set("id",document.body.dataset.id);
 document.body.classList.add("fx");
 if(!C.SUPABASE_URL||C.SUPABASE_URL.includes("PASTE")){app.innerHTML='<div class="box"><h2>Setup incomplete</h2><p>Paste your Supabase URL and key into config.js.</p></div>';return}
@@ -41,12 +42,15 @@ const plain=(t,n=170)=>{const s=String(t||"").replace(/!?\[[^\]]*\]\([^)]*\)/g,"
 const withMarker=(t,mk)=>{const h=t.search(/^##\s/m);if(h>0)return t.slice(0,h)+`\n[${mk}]\n\n`+t.slice(h);const p=t.search(/\n\s*\n/);return p>0?t.slice(0,p)+`\n\n[${mk}]\n`+t.slice(p):t+`\n\n[${mk}]\n`};
 const compose=(t,fn)=>{t=t||"";const re=/^[ \t]*\[([a-z]+(?:\s*\d+)?)\][ \t]*$/gim;let out="",last=0,m;while((m=re.exec(t))){const b=fn(m[1].toLowerCase().replace(/\s+/g,""));if(b==null)continue;out+=md(t.slice(last,m.index))+b;last=m.index+m[0].length}return out+md(t.slice(last))};
 const intro=s=>String(s.description||"").split(/\n\s*##/)[0];
-const abs=u=>!u?BASE+"og-default.jpg":/^https?:/.test(u)?u:new URL(u,location.href).href;
+const abs=u=>!u?BASE+"og-default.jpg":/^https?:/.test(u)?u:new URL(u,BASE).href;
 const ago=d=>{const m=(Date.now()-new Date(d))/6e4;if(m<60)return Math.max(1,Math.floor(m))+" min ago";if(m<1440)return Math.floor(m/60)+" hours ago";if(m<43200)return Math.floor(m/1440)+" days ago";return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
 const px=(u,w)=>/^https?:/.test(u||"")&&!/wsrv\.nl/.test(u)?`https://wsrv.nl/?url=${encodeURIComponent(u.replace(/^https?:\/\//,""))}&w=${w}&output=webp&q=75`:u;
 const pic=(u,alt,cls="",w=800)=>u?`<img class="pic ${cls}" src="${esc(px(u,w))}" alt="${esc(alt)}" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${esc(u)}'}else this.style.opacity=0">`:`<div class="pic ph ${cls}">${esc(alt)}</div>`;
 const sOf=id=>SER.find(s=>s.id===id),eOf=sid=>EPS.filter(e=>e.series_id===sid).sort((a,b)=>(a.season-b.season)||(a.number-b.number));
-const sUrl=s=>`series.html?s=${encodeURIComponent(s.slug)}`,eUrl=e=>`watch.html?id=${e.id}`,cUrl=n=>`category.html?c=${slug(n)}`;
+let PG={s:{},e:{}};try{const x=JSON.parse(localStorage.getItem("mp_pg")||"null");if(x&&x.s&&x.e)PG=x}catch(x){}
+const loadPG=()=>fetch("pages.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.s&&j.e){PG=j;try{localStorage.setItem("mp_pg",JSON.stringify(j))}catch(x){}}}).catch(()=>{});
+const canon=(k,v)=>{if(!(PG[k]&&PG[k][v]))return;const u=location.origin+"/"+(k==="s"?"drama/"+encodeURIComponent(v):"episode/"+v)+"/";let l=$("link[rel=canonical]");if(l)l.href=u;meta("og:url",u,1);window.CU=u};
+const sUrl=s=>PG.s[s.slug]?`drama/${encodeURIComponent(s.slug)}/`:`series.html?s=${encodeURIComponent(s.slug)}`,eUrl=e=>PG.e[e.id]?`episode/${e.id}/`:`watch.html?id=${e.id}`,cUrl=n=>`category.html?c=${slug(n)}`;
 const eTitle=(e,s)=>e.title||`${s.title} Episode ${e.number}`;
 const soon=e=>e&&e.release_at&&new Date(e.release_at)>new Date();
 const yt=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?`https://www.youtube.com/embed/${m[1]}`:u};
@@ -161,9 +165,9 @@ $("#ftr").innerHTML=`<footer class="ft"><div class="ftb"><span class="fl"><img s
 ${wa||S.telegram?`<div class="fcom"><h4>Community</h4><p>Follow official episode announcements in our community.</p><p class="fur">نئی اقساط کی اطلاعات کے لیے ہماری کمیونٹی جوائن کریں۔</p>${wa?`<a class="ftj" href="${esc(wa)}" target="_blank" rel="noopener"><span>Join ${esc(S.site_name)} Community</span>${ar}</a>`:""}${S.telegram?`<a class="ftj tg" href="${esc(S.telegram)}" target="_blank" rel="noopener"><span>Join on Telegram</span>${ar}</a>`:""}</div>`:""}
 ${soc?`<div class="fso">${soc}</div>`:""}
 ${S.email?`<p class="fmail">Support Email: <a href="mailto:${esc(S.email)}">${esc(S.email)}</a></p>`:""}${S.footer_text?`<p class="fmail">${esc(S.footer_text)}</p>`:""}
-<p class="fcp">© ${new Date().getFullYear()} ${esc(S.site_name)} Official. All rights reserved.</p><p class="fbd">Build 34</p></footer>`;
+<p class="fcp">© ${new Date().getFullYear()} ${esc(S.site_name)} Official. All rights reserved.</p><p class="fbd">Build 35</p></footer>`;
 }
-const share=()=>{if(!T("show_share"))return"";const u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);return`<div class="share"><a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a><a href="https://twitter.com/intent/tweet?url=${u}&text=${t}" target="_blank" rel="noopener">X</a><a href="https://wa.me/?text=${t}%20${u}" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/share/url?url=${u}&text=${t}" target="_blank" rel="noopener">Telegram</a></div>`};
+const share=()=>{if(!T("show_share"))return"";const u=encodeURIComponent(window.CU||location.href),t=encodeURIComponent(document.title);return`<div class="share"><a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a><a href="https://twitter.com/intent/tweet?url=${u}&text=${t}" target="_blank" rel="noopener">X</a><a href="https://wa.me/?text=${t}%20${u}" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/share/url?url=${u}&text=${t}" target="_blank" rel="noopener">Telegram</a></div>`};
 
 function home(){
 const n=S.site_name,cl=catList(),pop=popular().slice(0,+S.popular_count||6),side=T("show_sidebar");
@@ -183,7 +187,7 @@ const s=SER.find(x=>x.slug===qs.get("s"));if(!s)return missing();await fullSerie
 const eps=eOf(s.id),seas=[...new Set(eps.map(e=>e.season))];
 let txt=s.description||`Watch all episodes of ${s.title} with Urdu subtitles.`;
 if(!/^[ \t]*\[(episodes|season\s*\d+)\][ \t]*$/mi.test(txt))txt=withMarker(txt,"episodes");
-seo(s.meta_title||`${s.title} Urdu Subtitles All Episodes${sfx()}`,s.meta_desc||plain(intro(s),155)||`Watch all episodes of ${s.title} with Urdu subtitles.`,s.banner||s.poster,{"@context":"https://schema.org","@type":"TVSeries",name:s.title,description:plain(intro(s),300),image:abs(s.poster||s.banner),numberOfEpisodes:eps.length,inLanguage:"ur"});
+seo(s.meta_title||`${s.title} Urdu Subtitles All Episodes${sfx()}`,s.meta_desc||plain(intro(s),155)||`Watch all episodes of ${s.title} with Urdu subtitles.`,s.banner||s.poster,{"@context":"https://schema.org","@type":"TVSeries",name:s.title,description:plain(intro(s),300),image:abs(s.poster||s.banner),numberOfEpisodes:eps.length,inLanguage:"ur"});canon("s",s.slug);
 const rel=SER.filter(x=>x.id!==s.id&&x.category===s.category).slice(0,6),done=new Set();
 const qa=[[`Where can I watch ${s.title} with Urdu subtitles?`,`All available episodes of ${s.title} are listed on this page. Scroll to your season and tap an episode to watch or download it.`],[`How many episodes of ${s.title} are available?`,`${eps.length} episode${eps.length==1?" is":"s are"} available right now. New episodes are added as soon as they are ready.`]];
 const block=n=>{done.add(n);const l=eps.filter(e=>e.season===n);return`<div class="inner"><h2>${esc(s.title)} Season ${n} Episodes</h2><div class="eps">${l.map((e,j)=>`<a href="${eUrl(e)}">Episode ${pad(e.number)}${soon(e)?"<small>Coming soon</small>":n===seas[seas.length-1]&&j===l.length-1?"<small>Latest</small>":""}</a>`).join("")}</div></div>`};
@@ -213,7 +217,7 @@ const cs=`<div class="inner soon"><h2>Coming Soon</h2><p class="muted">${esc(t)}
 const body0=compose(txt,m=>m==="trailer"?(tu=1,trailerBox(tr)):m==="whatsapp"?waBanner():m==="player"?(hasW?"":waBanner())+(rl?cs:player)+(hasD||rl?"":dl+ad("content")):m==="download"?(rl?"":dl+ad("content")):null);
 const body=body0+(tu?"":trailerBox(tr));
 const words=txt.split(/\s+/).length;
-seo(`${t} with Urdu Subtitles${sfx()}`,e.meta_desc||plain(txt,155),e.thumb||s.banner||s.poster,{"@context":"https://schema.org","@type":"TVEpisode",name:t,episodeNumber:e.number,seasonNumber:e.season,image:abs(e.thumb||s.banner||s.poster),datePublished:e.created_at,description:plain(txt,300),inLanguage:"ur",partOfSeries:{"@type":"TVSeries",name:s.title}});
+seo(`${t} with Urdu Subtitles${sfx()}`,e.meta_desc||plain(txt,155),e.thumb||s.banner||s.poster,{"@context":"https://schema.org","@type":"TVEpisode",name:t,episodeNumber:e.number,seasonNumber:e.season,image:abs(e.thumb||s.banner||s.poster),datePublished:e.created_at,description:plain(txt,300),inLanguage:"ur",partOfSeries:{"@type":"TVSeries",name:s.title}});canon("e",e.id);
 app.innerHTML=`<div class="crumb"><a href="index.html">Home</a> / ${s.category?`<a href="${cUrl(s.category)}">${esc(s.category)}</a> / `:""}<a href="${sUrl(s)}">${esc(s.title)}</a> / Episode ${e.number}</div>
 ${s.category?`<span class="chip">${esc(s.category)}</span>`:""}<h1>${esc(t)} with Urdu Subtitles</h1><p class="meta">${esc(S.site_name)} Official · ${ago(e.created_at)} · ${Math.max(1,Math.round(words/180))} min read</p>
 ${pic(e.thumb||s.banner||s.poster,t,"hb",1000)}${ad("header")}
@@ -287,11 +291,12 @@ if(S.head_code)document.head.append(frag(S.head_code));
 if(S.body_code)document.body.append(frag(S.body_code));
 };
 (async()=>{
+const pgP=loadPG();
 let c=null;try{c=JSON.parse(localStorage.getItem("mp_cache")||"null")}catch(e){}
 const snap=()=>JSON.stringify({SER,EPS,CATS,S}),save=()=>{try{localStorage.setItem("mp_cache",snap())}catch(e){}};
 if(c&&c.SER){SER=c.SER;EPS=c.EPS||[];CATS=c.CATS||[];S={...D,...c.S};const before=snap();render();extras();
 try{await loadData();if(snap()!==before){save();render()}else save()}catch(e){}}
-else{try{await loadData()}catch(err){app.innerHTML=`<div class="box"><h2>Could not load data</h2><p class="muted">${esc(err.message||err)}</p><p>Please check that the database setup is complete and config.js is correct.</p></div>`;return}
+else{try{await loadData();await Promise.race([pgP,new Promise(r=>setTimeout(r,1200))])}catch(err){app.innerHTML=`<div class="box"><h2>Could not load data</h2><p class="muted">${esc(err.message||err)}</p><p>Please check that the database setup is complete and config.js is correct.</p></div>`;return}
 save();render();extras()}
 })();
 })();
