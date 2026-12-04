@@ -377,3 +377,46 @@ form.sf .sug .nr.sh{padding:8px 10px 4px;text-align:left;font:700 .8rem Outfit,s
 .sblk .eps a.ept.soon small{color:#fff;background:rgba(20,16,30,.8);border:1px solid rgba(255,255,255,.3)}
 .sblk .eps a.ept:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(0,0,0,.45)}
 @media(prefers-reduced-motion:reduce){#waf a,.sblk .sbub{animation:none}}
+
+/* ===== Build 38: left floating button, episode tiles v2, drama page hero ===== */
+#waf{left:14px;right:auto;bottom:76px}
+.sblk .eps a.ept{display:block}
+.sblk .eps a.ept i{position:absolute;left:14px;bottom:56px;margin:0}
+.sblk .eps a.ept b{position:absolute;left:14px;bottom:10px;margin:0}
+.sblk .eps a.ept:not(.th)::after{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 50%,rgba(0,0,0,.2))}
+.sblk .eps a.ept.th i{display:none}
+.sblk .eps a.ept.th b{left:10px;bottom:10px;font-size:1.4rem;padding:3px 13px;border-radius:12px;background:rgba(10,8,16,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22);text-shadow:none}
+.sblk .eps a.ept.ltst{grid-column:1/-1;aspect-ratio:auto;min-height:124px;padding:0;background:linear-gradient(120deg,#1d1428,#2a1608 60%,#3a1c05);border:1.5px solid rgba(255,176,0,.8);box-shadow:0 0 0 1px rgba(255,176,0,.2),0 14px 34px rgba(255,122,0,.28);animation:ltg 2.6s ease-in-out infinite}
+@keyframes ltg{50%{box-shadow:0 0 0 1px rgba(255,176,0,.4),0 14px 42px rgba(255,122,0,.55)}}
+.sblk .eps a.ept.ltst::after{background:linear-gradient(90deg,rgba(10,8,16,.9) 0,rgba(10,8,16,.55) 60%,rgba(10,8,16,.15))}
+.sblk .eps a.ept.ltst i{display:block;left:18px;top:16px;bottom:auto;color:#ffd24d;letter-spacing:.22em}
+.sblk .eps a.ept.ltst b{left:18px;bottom:38px;font-size:2.7rem;padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 3px 12px rgba(0,0,0,.6)}
+.sblk .eps a.ept.ltst .wn{position:absolute;left:18px;bottom:14px;font:700 .85rem Outfit,sans-serif;color:rgba(255,255,255,.85)}
+.sblk .eps a.ept.ltst .pl{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:60px;height:60px;border-radius:50%;display:grid;place-items:center;color:#1a1200;background:linear-gradient(135deg,#ffe066,#ff7a00);box-shadow:0 8px 24px rgba(255,122,0,.55);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.sblk .eps a.ept.ltst:hover .pl{transform:translateY(-50%) scale(1.1)}
+/* drama page top */
+.dh{margin:6px 0 18px}
+.dh-img{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1)}
+.dh-img .pic{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin:0;border-radius:0}
+.dh-img::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none;background:linear-gradient(0deg,rgba(12,10,18,.7),transparent)}
+.dh-b{position:absolute;z-index:2;top:12px;left:12px;padding:6px 14px;border-radius:99px;font:800 .78rem Outfit,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(20,16,30,.62);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.dh-b.cs{color:#1a1200;border-color:transparent;background:linear-gradient(135deg,#ffe066,#ff7a00);animation:wafp 2.8s ease-in-out infinite}
+.dh-c{padding:16px 2px 0}
+.dh-m{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.dh-m span{padding:4px 12px;border-radius:99px;font-size:.78rem;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.fx .dh h1.dh-t{margin:0;font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.15;background:none;-webkit-text-fill-color:#fff;color:#fff}
+.lt .fx .dh h1.dh-t{-webkit-text-fill-color:#1d1a22;color:#1d1a22}
+.dh-t small{display:block;margin-top:6px;font:800 .8rem Outfit,sans-serif;letter-spacing:.2em;text-transform:uppercase;background:linear-gradient(90deg,#ffe066,#ff7a00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.dh-cd{margin-top:14px}
+.dh-a{display:flex;gap:10px;margin-top:16px}
+.dh-a .btn{margin:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;font-size:1rem}
+.dh-w{flex:1.6}
+.dh-w.off{cursor:default;color:inherit;background:rgba(255,255,255,.06);border:1.5px dashed rgba(255,176,0,.65);box-shadow:none}
+.dh-tr{flex:1;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22)}
+.hs-cd{display:flex;gap:8px}
+.hs-cd span{min-width:58px;padding:8px 6px;text-align:center;border-radius:14px;font-size:.68rem;letter-spacing:.04em;color:#ffe9b0;background:rgba(255,255,255,.08);border:1px solid rgba(255,176,0,.5)}
+.hs-cd b{display:block;font:800 1.4rem/1.2 Outfit,sans-serif;color:#ffd24d}
+.lt .hs-cd span{color:#7a4a00}.lt .hs-cd b{color:#c25e00}
+.fx .dh~article.box.prose{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);border-radius:22px;box-shadow:none}
+.lt .fx .dh~article.box.prose{background:#f5f0e8;border-color:rgba(0,0,0,.06)}
+@media(prefers-reduced-motion:reduce){.sblk .eps a.ept.ltst,.dh-b.cs{animation:none}}
