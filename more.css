@@ -490,3 +490,18 @@ form.sf .sug .nr.sh{padding:8px 10px 4px;text-align:left;font:700 .8rem Outfit,s
 .agg a.soon{opacity:.55;border-style:dashed}
 .lt .agg a{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.1)}
 .lt .agg a.cur,.lt .agg a:hover{color:#fff}
+
+/* ===== Build 40: tidier chips, watch page header, centered trailer ===== */
+.dh-m{gap:6px;margin-bottom:8px}
+.dh-m span{padding:3px 11px;font-size:.72rem}
+.dh-m .dh-b{padding:3px 12px;font-size:.7rem}
+.fx .dh h1.dh-t{font-size:clamp(1.45rem,5.6vw,2.1rem)}
+.dh-t small{font-size:.7rem;letter-spacing:.18em}
+.dh-a{margin-top:12px}
+.dh-a .btn{padding:12px 20px;font-size:.95rem}
+.dh-a .btn.dh-tr{flex:none;min-width:150px}
+.wh{margin:2px 0 12px}
+.wh .dh-c{padding-top:6px}
+.wh .wh-s{display:block;margin-bottom:6px;font:800 .74rem Outfit,sans-serif;letter-spacing:.14em;text-transform:uppercase;-webkit-text-fill-color:#ffb000;color:#ffb000}
+.wh .wh-s:hover{-webkit-text-fill-color:#ffd24d}
+.trb .player{margin-left:auto;margin-right:auto;width:100%}
