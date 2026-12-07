@@ -510,3 +510,6 @@ form.sf .sug .nr.sh{padding:8px 10px 4px;text-align:left;font:700 .8rem Outfit,s
 .fx .sblk .eps a.ept.ltst,.sblk .eps a.ept.ltst{aspect-ratio:auto;height:auto;min-height:104px;padding:0}
 .fx .sblk .eps a.ept.ltst.th::before{background-position:center 30%}
 @media(hover:none){a:hover:not(:active),.btn:hover:not(:active){transform:none!important}.sblk .eps a.ept.th:hover::before{transform:none}.sblk .eps a.ept.ltst:hover .pl{transform:translateY(-50%)}}
+
+/* ===== Build 42: tap ripple must not enlarge episode cards ===== */
+.fx .sblk .eps a.ept>.rip,.sblk .eps a.ept>.rip{position:absolute;z-index:0}
