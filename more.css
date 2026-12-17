@@ -513,3 +513,29 @@ form.sf .sug .nr.sh{padding:8px 10px 4px;text-align:left;font:700 .8rem Outfit,s
 
 /* ===== Build 42: tap ripple must not enlarge episode cards ===== */
 .fx .sblk .eps a.ept>.rip,.sblk .eps a.ept>.rip{position:absolute;z-index:0}
+
+/* ===== Build 44: Subtitle Services page ===== */
+.svh{text-align:center;padding:28px 18px;margin-bottom:18px;border-radius:24px;background:radial-gradient(120% 140% at 50% 0,rgba(255,176,0,.2),transparent 62%),linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.svh h1{margin:0 0 10px;font-size:clamp(1.6rem,6vw,2.3rem)}
+.svh p{max-width:560px;margin:0 auto;opacity:.85}
+.svt{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.svt span{padding:5px 13px;border-radius:99px;font-size:.76rem;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.svg{display:grid;gap:18px;margin:20px 0}
+@media(min-width:760px){.svg{grid-template-columns:repeat(3,1fr)}}
+.svp{position:relative;padding:22px 18px 18px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.svp.pop{border:1.5px solid rgba(255,176,0,.85);box-shadow:0 0 0 1px rgba(255,176,0,.2),0 16px 40px rgba(255,122,0,.25)}
+.svp em{position:absolute;top:-11px;left:18px;padding:3px 12px;border-radius:99px;font:800 .66rem Outfit,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#1a1200;background:linear-gradient(135deg,#ffe066,#ff7a00)}
+.svp h3{margin:0;font-size:1.25rem}
+.svpr{margin:6px 0 12px;font:900 1.3rem Outfit,sans-serif;background:linear-gradient(90deg,#ffe066,#ff7a00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.svp ul{list-style:none;margin:0 0 16px;padding:0}
+.svp li{position:relative;padding:5px 0 5px 26px;font-size:.92rem;line-height:1.45}
+.svp li::before{content:"\2713";position:absolute;left:0;top:5px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:900;color:#1a1200;background:linear-gradient(135deg,#ffe066,#ff7a00)}
+.svp .btn{width:100%;margin:0;text-align:center}
+#svf{scroll-margin-top:92px}
+.svc{display:flex;align-items:flex-start;gap:10px;margin:6px 0 12px;font-size:.9rem;color:inherit}
+.svc input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:#ff9a00}
+#svf .btn{margin:4px 8px 4px 0}
+#svf .btn.o{color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);box-shadow:none}
+.svn{margin:14px 0 0;font-size:.82rem;opacity:.75}
+.lt .svp,.lt .svh{background:#faf6ef;border-color:rgba(0,0,0,.08)}
+.lt .svt span{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.1)}
