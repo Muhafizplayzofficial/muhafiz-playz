@@ -72,7 +72,7 @@ const faq=l=>l.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</
 const faqLd=l=>({"@context":"https://schema.org","@type":"FAQPage",mainEntity:l.map(([q,a])=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))});
 const ld=o=>{const l=document.createElement("script");l.type="application/ld+json";l.textContent=JSON.stringify(o);document.head.appendChild(l)};
 const missing=()=>{seo("Page not found"+sfx(),"This page could not be found.");app.innerHTML=`<div class="box"><h1>Page not found</h1><p>Sorry, this page does not exist.</p><a class="btn" href="index.html">Back to home</a></div>`};
-const links=[["about","About Us"],["contact","Contact Us"],["request","Request a Drama"],["services","Subtitle Services"],["disclaimer","Disclaimer"],["dmca","DMCA"],["privacy","Privacy Policy"],["terms","Terms and Conditions"]],pgl=()=>links.filter(([k])=>k!=="services"||S.svc_on!=="0");
+const links=[["about","About Us"],["contact","Contact Us"],["request","Request a Drama"],["disclaimer","Disclaimer"],["dmca","DMCA"],["privacy","Privacy Policy"],["terms","Terms and Conditions"]],pgl=()=>links;
 
 const waBanner=()=>{const wl=S.wa_banner_link||S.whatsapp_group;if(!wl||S.show_wa==="0")return"";
 if(S.wa_banner)return`<a class="wab" href="${esc(wl)}" target="_blank" rel="noopener">${pic(S.wa_banner,"Join our WhatsApp channel","",900)}</a>`;
@@ -87,30 +87,6 @@ let last=0;try{last=+localStorage.getItem("mp_rq")||0}catch(x){}if(Date.now()-la
 $("#rqs").disabled=true;const r=await sb.from("mp_requests").insert({title:t.slice(0,120),note:n?n.slice(0,500):null});
 if(r.error){$("#rqs").disabled=false;return m.textContent="Sorry, your request could not be sent. Please try again later."}
 try{localStorage.setItem("mp_rq",Date.now())}catch(x){}$("#rq1").value="";$("#rq2").value="";m.textContent="Thank you! We received your request.";$("#rqs").disabled=false}}
-let popT=null;
-function joinPopup(){
-if(popT||S.popup_on==="0")return;
-const wa=S.whatsapp_group,tg=S.telegram;if(!wa&&!tg)return;
-const hrs=+S.popup_hours||0;let last=0;try{last=+localStorage.getItem("mp_pop")||0}catch(e){}
-if(hrs&&Date.now()-last<hrs*36e5)return;
-popT=setTimeout(()=>{
-if(document.getElementById("jp"))return;
-if(!document.getElementById("nq")){const l=document.createElement("link");l.id="nq";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@600&display=swap";document.head.appendChild(l)}
-const th=(S.telegram||"").match(/t\.me\/([\w_]+)/),h=th?"@"+th[1]:"Telegram";
-const ti=S.popup_title_en||"Never Miss An Episode!",tu=S.popup_title_ur||"کوئی قسط مس نہ کریں!",
-xe=S.popup_text_en||"Follow our Urdu subtitled drama channels on WhatsApp and Telegram for instant episode links, release alerts and HD updates.",
-xu=S.popup_text_ur||"فوری ایپی سوڈ لنکس، ریلیز الرٹس اور ایچ ڈی اپ ڈیٹس کے لیے واٹس ایپ اور ٹیلیگرام چینل فالو کریں۔";
-const row=(c,href,ic,n,sub,su)=>`<a class="jr ${c}" href="${esc(href)}" target="_blank" rel="noopener" data-j="1"><span class="ji">${ic}</span><span class="jt"><b>${n}</b><small>${sub}</small><small class="ur2">${su}</small></span><span class="jb">Join</span></a>`;
-const waI='<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path d="M8.500 8.200c-.2 3.800 3.200 7.200 7 7" fill="none" stroke="#1faa59" stroke-width="2.600" stroke-linecap="round"/></svg>';
-const tgI='<svg viewBox="0 0 24 24" fill="#fff"><path d="M21.500 3.200 2.800 10.400c-.8.300-.8 1.200 0 1.400l4.700 1.500 1.800 5.600c.2.600.9.800 1.400.4l2.600-2.200 4.800 3.500c.5.400 1.300.1 1.500-.6L22.900 4.600c.2-.8-.6-1.700-1.400-1.400zM9.400 13l8.500-5.300-6.600 6.200-.3 3.100z"/></svg>';
-const el=document.createElement("div");el.id="jp";el.className="jp";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
-el.innerHTML=`<div class="jc"><button class="jx" aria-label="Close" id="jx">×</button><div class="jbadge"><i></i>JOIN OUR COMMUNITY<span class="ur2">ہماری کمیونٹی جوائن کریں</span></div><h2>${esc(ti)}</h2><p class="ur2 jh">${esc(tu)}</p><p class="jd">${esc(xe)}</p><p class="jd ur2">${esc(xu)}</p>${wa?row("jw",wa,waI,"WhatsApp Channel","Instant episode links &amp; alerts","فوری لنکس اور اطلاعات"):""}${tg?row("jg",tg,tgI,"Telegram Channel",esc(h)+" · Instant updates","فوری اپ ڈیٹس"):""}<button class="jk" id="jk">Continue Watching<span class="ur2">دیکھنا جاری رکھیں</span></button></div>`;
-document.body.appendChild(el);document.body.style.overflow="hidden";
-const close=(j)=>{if(hrs){try{localStorage.setItem("mp_pop",Date.now()+(j?6*864e5:0))}catch(e){}}el.classList.add("out");document.body.style.overflow="";setTimeout(()=>el.remove(),250);document.removeEventListener("keydown",ek)};
-const ek=e=>{if(e.key==="Escape")close(0)};document.addEventListener("keydown",ek);
-$("#jx").onclick=()=>close(0);$("#jk").onclick=()=>close(0);el.onclick=e=>{if(e.target===el)close(0)};
-$$("[data-j]",el).forEach(a=>a.addEventListener("click",()=>close(1)));$("#jk").focus()
-},(+S.popup_delay||35)*1000)}
 function fx(){
 let wd=0;try{wd=sessionStorage.getItem("mp_waf")}catch(x){}
 if(!wd&&!$("#waf")&&/^https?:\/\//i.test(S.whatsapp_group||"")&&S.wa_float!=="0"){const w=document.createElement("div");w.id="waf";w.innerHTML='<a href="'+esc(S.whatsapp_group)+'" target="_blank" rel="noopener" aria-label="Join WhatsApp"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm5.200 14.100c-.2.600-1.200 1.200-1.700 1.200-.4.100-1 .1-1.600-.1-.4-.1-.9-.3-1.500-.6-2.600-1.100-4.300-3.700-4.400-3.900-.1-.2-1-1.300-1-2.500s.6-1.800.9-2c.2-.2.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 1.900c.1.200.1.400 0 .5l-.3.500-.4.400c-.1.100-.3.300-.1.500.2.300.7 1.200 1.500 1.900 1 .9 1.900 1.200 2.200 1.300.3.100.4.100.6-.1l.8-1c.2-.2.400-.2.600-.1l1.800.9c.3.100.4.200.5.300.1.200.1.700-.1 1.300z"/></svg><span>Join WhatsApp</span></a><button type="button" class="wafx" aria-label="Close">&times;</button>';document.body.appendChild(w);w.querySelector(".wafx").onclick=()=>{try{sessionStorage.setItem("mp_waf","1")}catch(x){}w.classList.add("out");setTimeout(()=>w.remove(),250)};const m=()=>w.classList.toggle("mini",scrollY>300);addEventListener("scroll",m,{passive:true});m()}
@@ -168,7 +144,7 @@ $("#ftr").innerHTML=`<footer class="ft"><div class="ftb"><span class="fl"><img s
 ${wa||S.telegram?`<div class="fcom"><h4>Community</h4><p>Follow official episode announcements in our community.</p><p class="fur">نئی اقساط کی اطلاعات کے لیے ہماری کمیونٹی جوائن کریں۔</p>${wa?`<a class="ftj" href="${esc(wa)}" target="_blank" rel="noopener"><span>Join ${esc(S.site_name)} Community</span>${ar}</a>`:""}${S.telegram?`<a class="ftj tg" href="${esc(S.telegram)}" target="_blank" rel="noopener"><span>Join on Telegram</span>${ar}</a>`:""}</div>`:""}
 ${soc?`<div class="fso">${soc}</div>`:""}
 ${S.email?`<p class="fmail">Support Email: <a href="mailto:${esc(S.email)}">${esc(S.email)}</a></p>`:""}${S.footer_text?`<p class="fmail">${esc(S.footer_text)}</p>`:""}
-<p class="fcp">© ${new Date().getFullYear()} ${esc(S.site_name)} Official. All rights reserved.</p><p class="fbd">Build 45</p></footer>`;
+<p class="fcp">© ${new Date().getFullYear()} ${esc(S.site_name)} Official. All rights reserved.</p><p class="fbd">Build 46</p></footer>`;
 }
 const share=()=>{if(!T("show_share"))return"";const u=encodeURIComponent(window.CU||location.href),t=encodeURIComponent(document.title);return`<div class="share"><a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a><a href="https://twitter.com/intent/tweet?url=${u}&text=${t}" target="_blank" rel="noopener">X</a><a href="https://wa.me/?text=${t}%20${u}" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/share/url?url=${u}&text=${t}" target="_blank" rel="noopener">Telegram</a></div>`};
 
@@ -256,20 +232,6 @@ if(n.length>=8)b.push(`<a class="cbtn cw" href="https://wa.me/${n}?text=${encode
 const tg=String(S.telegram||"").trim();if(/^https?:\/\//i.test(tg))b.push(`<a class="cbtn ct" href="${esc(tg)}" target="_blank" rel="noopener">${ic.t}<span><b>Join us on Telegram</b><small>${esc(tg.replace(/^https?:\/\//i,""))}</small></span></a>`);
 return b.length?`<div class="cbtns">${b.join("")}</div>`:""}
 
-function servicesPage(){if(S.svc_on==="0")return missing();
-const pr=k=>esc(S["svc_price_"+k]||"Ask for a quote"),
-pl=[["basic","Basic",["Urdu translation from your script or English subtitles","SRT subtitle file","1 free revision"]],["standard","Standard",["Translation with careful timing and sync","SRT and VTT files","Spelling and tone check","2 free revisions"]],["pro","Pro",["Full workflow from your audio or video","Second-pass review by a proofreader","Burned-in (hard) subtitles on request","Priority delivery and unlimited small fixes"]]];
-seo("Urdu Subtitle Services"+sfx(),"Professional Urdu subtitles for your own or licensed videos. Pick a plan and send your order on WhatsApp.");
-app.innerHTML=`<div class="crumb"><a href="index.html">Home</a> / Subtitle Services</div>
-<section class="svh"><h1>Urdu Subtitle Services</h1><p>Clear, natural Urdu subtitles for YouTube channels, production houses, brands and creators. Send us your video details and get a timed subtitle file you can use right away.</p><div class="svt"><span>English to Urdu</span><span>Turkish to Urdu</span><span>SRT &amp; VTT files</span><span>Hard subtitles on request</span></div></section>
-<div class="svg">${pl.map(([k,n,f])=>`<div class="svp${k==="standard"?" pop":""}">${k==="standard"?"<em>Most popular</em>":""}<h3>${n}</h3><div class="svpr">${pr(k)}</div><ul>${f.map(x=>`<li>${x}</li>`).join("")}</ul><button type="button" class="btn" data-plan="${n}">Choose ${n}</button></div>`).join("")}</div>
-<section class="box" id="svf"><h2>Place your order</h2><div class="f"><div><label for="sv0">Your name</label><input id="sv0" maxlength="60" autocomplete="name"></div><div><label for="sv1">Plan</label><select id="sv1"><option>Basic</option><option selected>Standard</option><option>Pro</option></select></div><div><label for="sv2">Language of your video</label><select id="sv2"><option>English</option><option>Turkish</option><option>Hindi</option><option>Other</option></select></div><div><label for="sv3">Video length (minutes)</label><input id="sv3" inputmode="numeric" maxlength="5"></div><div><label for="sv4">Video link (optional)</label><input id="sv4" maxlength="200" placeholder="YouTube or Google Drive link"></div><div><label for="sv5">Deadline (optional)</label><input id="sv5" maxlength="60" placeholder="e.g. within 3 days"></div><div><label for="sv6">Notes (optional)</label><textarea id="sv6" rows="3" maxlength="400"></textarea></div><label class="svc"><input type="checkbox" id="sv7"> <span>I own this video, or I have permission to subtitle it.</span></label><button class="btn" id="svw" type="button">Send order on WhatsApp</button><button class="btn o" id="sve" type="button">Send by Email</button><p class="msg" id="svm"></p></div><p class="svn">We only work on videos that belong to you or that you have permission to subtitle. Payment details (JazzCash, EasyPaisa or bank transfer) are shared on WhatsApp after we confirm your order.</p></section>`;
-$$("[data-plan]").forEach(b=>b.onclick=()=>{$("#sv1").value=b.dataset.plan;$("#svf").scrollIntoView({behavior:"smooth",block:"start"})});
-const msg=()=>{const v=i=>$("#sv"+i).value.trim(),m=$("#svm");if(!v(0)){m.textContent="Please write your name.";return""}if(!$("#sv7").checked){m.textContent="Please confirm that you own the video or have permission.";return""}m.textContent="";return["Assalam o Alaikum! I want to order Urdu subtitles.","Name: "+v(0),"Plan: "+$("#sv1").value,"Video language: "+$("#sv2").value,"Length: "+(v(3)||"-")+" min","Video link: "+(v(4)||"-"),"Deadline: "+(v(5)||"-"),"Notes: "+(v(6)||"-"),"I confirm that I own this video or have permission to subtitle it."].join("\n")};
-$("#svw").onclick=()=>{const t=msg();if(!t)return;let n=String(S.whatsapp||"").replace(/[^\d]/g,"");if(n.startsWith("00"))n=n.slice(2);else if(n.startsWith("0")&&n.length===11)n="92"+n.slice(1);if(n.length<8)return $("#svm").textContent="WhatsApp number is not set yet. Please use the Email button.";window.open("https://wa.me/"+n+"?text="+encodeURIComponent(t),"_blank","noopener")};
-$("#sve").onclick=()=>{const t=msg();if(!t)return;if(!S.email)return $("#svm").textContent="Email is not set yet. Please use the WhatsApp button.";location.href="mailto:"+S.email+"?subject="+encodeURIComponent("Urdu subtitle order")+"&body="+encodeURIComponent(t)};
-ld({"@context":"https://schema.org","@type":"Service",name:"Urdu Subtitle Services",serviceType:"Subtitle translation",areaServed:"Worldwide",provider:{"@type":"Organization",name:S.site_name+" Official",url:location.origin+"/"}});
-}
 function pageText(k){const n=S.site_name+" Official",c=[S.email&&`Email: ${S.email}`,S.whatsapp&&`WhatsApp: ${S.whatsapp}`,S.telegram&&`Telegram: ${S.telegram}`].filter(Boolean).join("\n");
 return({
 about:["About Us",`## Who we are\n${n} is a drama and series website made for viewers who enjoy historical and epic stories with Urdu subtitles. Our goal is simple: keep every series organized in one place, with clear episode lists, helpful details and easy access.\n\n## What you will find here\n- Series pages with full story details\n- Episode pages with multiple servers\n- Download links in several qualities\n- Regular updates as new episodes arrive\n\n## Our promise\nWe work to keep the site fast, clean and easy to use on every phone and computer. If you have suggestions, please contact us.`],
@@ -279,7 +241,7 @@ dmca:["DMCA",`## Notice\n${n} respects the rights of content owners. If you are 
 privacy:["Privacy Policy",`## Information we collect\n${n} does not ask visitors to create accounts. We may collect basic, non-personal information such as browser type, pages visited and approximate location through analytics tools.\n\n## Cookies and advertising\nThis site may use cookies and third-party advertising services, including Google AdSense. These services may use cookies to show ads based on your visits to this and other websites. You can manage ad personalization in your Google ad settings.\n\n## Third-party links\nOur pages may link to or embed third-party players and download services. We are not responsible for their privacy practices.\n\n## Your consent\nBy using this website you agree to this policy. We may update it from time to time on this page.`],
 terms:["Terms and Conditions",`## Acceptance\nBy using ${n} you agree to these terms.\n\n## Use of the website\nYou may use this website for personal, non-commercial viewing. You agree not to misuse the site, disrupt its operation or attempt to access its admin areas.\n\n## Content and links\nWe do not guarantee that every link will always be available. Links and players may change or be removed without notice.\n\n## Changes\nWe may change these terms at any time. Continued use of the site means you accept the updated terms.`]})[k]}
 function page(){
-const k=qs.get("p")||"about";if(k==="request")return requestPage();if(k==="services")return servicesPage();const d=pageText(k);if(!d)return missing();
+const k=qs.get("p")||"about";if(k==="request")return requestPage();const d=pageText(k);if(!d)return missing();
 const t=S["page_"+k]?[d[0],S["page_"+k]]:d;
 seo(`${t[0]}${sfx()}`,plain(t[1],155));
 app.innerHTML=`<div class="crumb"><a href="index.html">Home</a> / ${esc(t[0])}</div><section class="box prose"><h1>${esc(t[0])}</h1>${k==="contact"?contactBtns():""}${md(t[1])}</section>`;
@@ -299,7 +261,7 @@ if(!ok)throw err}
 };
 const render=async()=>{$$("script[type='application/ld+json']").forEach(x=>x.remove());S.site_name=String(S.site_name||"").replace(/\s*official\s*$/i,"").trim()||"Muhafiz Playz";theme();chrome();if(S.noindex==="1")meta("robots","noindex,nofollow");
 if(S.maintenance==="1"){app.innerHTML=`<div class="mm"><h1>${esc(S.site_name)} Official</h1><p>${esc(S.maintenance_msg||"We are performing maintenance. Please check back soon.")}</p></div>`;return}
-await ({home,series,watch,category,search,page}[P]||missing)();if(P==="watch"||P==="series")joinPopup();fx();
+await ({home,series,watch,category,search,page}[P]||missing)();fx();
 $$(".adraw").forEach(x=>x.append(frag(S["ad_html_"+x.dataset.r])));
 if(S.adsense_client)$$(".adsbygoogle").forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}});
 };
