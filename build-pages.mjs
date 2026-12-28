@@ -62,6 +62,20 @@ async function main() {
   const pg = { s: {}, e: {} }, sitemap = [[ORIGIN + "/", ""]];
   const keepS = new Set(), keepE = new Set();
 
+  // Readable episode links (only for episodes added after the first run of this feature)
+  const FROM_FILE = "readable-from.json";
+  let from;
+  if (fs.existsSync(FROM_FILE)) from = JSON.parse(read(FROM_FILE)).fromId;
+  else { from = Math.max(0, ...D.episodes.map(x => x.id)) + 1; write(FROM_FILE, JSON.stringify({ fromId: from })); }
+  const rsMap = {}, used = new Set();
+  for (const e of D.episodes) {
+    const s = sOf(e.series_id); if (!s || !okSlug(s.slug) || e.id < from) continue;
+    let rs = `${s.slug}-season-${e.season || 1}-episode-${e.number}-with-urdu-subtitles`.toLowerCase();
+    if (used.has(rs)) rs += "-" + e.id;
+    used.add(rs); rsMap[e.id] = rs;
+  }
+  const epPath = x => `/episode/${rsMap[x.id] || x.id}/`;
+
   for (const s of D.series) {
     if (!okSlug(s.slug)) continue;
     const eps = eOf(s.id), url = `${ORIGIN}/drama/${s.slug}/`;
@@ -69,7 +83,7 @@ async function main() {
     const desc = (s.meta_desc && s.meta_desc.length >= 20 ? s.meta_desc : "") || plain(intro, 155) || `Watch all episodes of ${s.title} with Urdu subtitles.`;
     const title = s.meta_title || `${s.title} Urdu Subtitles All Episodes${sfx}`;
     const img = ogImg(s.banner || s.poster, !!s.banner);
-    const body = `<h1>${esc(s.title)} with Urdu Subtitles</h1><p>${esc(plain(s.description, 600))}</p><ul>${eps.map(e => `<li><a href="/episode/${e.id}/">${esc(eTitle(e, s))}</a></li>`).join("")}</ul>`;
+    const body = `<h1>${esc(s.title)} with Urdu Subtitles</h1><p>${esc(plain(s.description, 600))}</p><ul>${eps.map(e => `<li><a href="${epPath(e)}">${esc(eTitle(e, s))}</a></li>`).join("")}</ul>`;
     const ld = { "@context": "https://schema.org", "@type": "TVSeries", name: s.title, description: plain(intro, 300), image: ogImg(s.poster || s.banner, false), url, numberOfEpisodes: eps.length, inLanguage: "ur" };
     write(`drama/${s.slug}/index.html`, makePage(tplS, { title, desc, url, img, ld, mp: { s: s.slug }, body, site }));
     keepS.add(s.slug); pg.s[s.slug] = 1;
@@ -79,17 +93,19 @@ async function main() {
 
   for (const e of D.episodes) {
     const s = sOf(e.series_id); if (!s || !okSlug(s.slug)) continue;
-    const url = `${ORIGIN}/episode/${e.id}/`, t = eTitle(e, s);
+    const rs = rsMap[e.id], numUrl = `${ORIGIN}/episode/${e.id}/`, url = rs ? `${ORIGIN}/episode/${rs}/` : numUrl, t = eTitle(e, s);
     const auto = `Watch ${t} online with Urdu subtitles on ${site}. Choose a server to play the episode on this page, and use the download buttons when they are available.`;
     const txt = e.details || auto;
     const desc = (e.meta_desc && e.meta_desc.length >= 20 ? e.meta_desc : "") || plain(txt, 155);
     const title = `${t} with Urdu Subtitles${sfx}`;
     const img = ogImg(e.thumb || s.banner || s.poster, !!(e.thumb || s.banner));
     const sib = eOf(s.id), i = sib.findIndex(x => x.id === e.id), pv = sib[i - 1], nx = sib[i + 1];
-    const body = `<h1>${esc(t)} with Urdu Subtitles</h1><p>${esc(plain(txt, 600))}</p><p><a href="/drama/${s.slug}/">All episodes of ${esc(s.title)}</a></p>${pv ? `<p><a href="/episode/${pv.id}/">Previous Episode</a></p>` : ""}${nx ? `<p><a href="/episode/${nx.id}/">Next Episode</a></p>` : ""}`;
+    const body = `<h1>${esc(t)} with Urdu Subtitles</h1><p>${esc(plain(txt, 600))}</p><p><a href="/drama/${s.slug}/">All episodes of ${esc(s.title)}</a></p>${pv ? `<p><a href="${epPath(pv)}">Previous Episode</a></p>` : ""}${nx ? `<p><a href="${epPath(nx)}">Next Episode</a></p>` : ""}`;
     const ld = { "@context": "https://schema.org", "@type": "TVEpisode", name: t, episodeNumber: e.number, seasonNumber: e.season, image: ogImg(e.thumb || s.banner || s.poster, true), datePublished: e.created_at, description: plain(txt, 300), url, inLanguage: "ur", partOfSeries: { "@type": "TVSeries", name: s.title } };
-    write(`episode/${e.id}/index.html`, makePage(tplW, { title, desc, url, img, ld, mp: { id: String(e.id) }, body, site }));
-    keepE.add(String(e.id)); pg.e[e.id] = 1;
+    const html = makePage(tplW, { title, desc, url, img, ld, mp: { id: String(e.id) }, body, site });
+    write(`episode/${e.id}/index.html`, html); keepE.add(String(e.id));
+    if (rs) { write(`episode/${rs}/index.html`, html); keepE.add(rs); }
+    pg.e[e.id] = rs || 1;
     sitemap.push([url, e.created_at]);
   }
 

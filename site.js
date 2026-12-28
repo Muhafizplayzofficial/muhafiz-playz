@@ -49,8 +49,8 @@ const pic=(u,alt,cls="",w=800)=>u?`<img class="pic ${cls}" src="${esc(px(u,w))}"
 const sOf=id=>SER.find(s=>s.id===id),eOf=sid=>EPS.filter(e=>e.series_id===sid).sort((a,b)=>(a.season-b.season)||(a.number-b.number));
 let PG={s:{},e:{}};try{const x=JSON.parse(localStorage.getItem("mp_pg")||"null");if(x&&x.s&&x.e)PG=x}catch(x){}
 const loadPG=()=>fetch("pages.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.s&&j.e){PG=j;try{localStorage.setItem("mp_pg",JSON.stringify(j))}catch(x){}}}).catch(()=>{});
-const canon=(k,v)=>{if(!(PG[k]&&PG[k][v]))return;const u=location.origin+"/"+(k==="s"?"drama/"+encodeURIComponent(v):"episode/"+v)+"/";let l=$("link[rel=canonical]");if(l)l.href=u;meta("og:url",u,1);window.CU=u};
-const sUrl=s=>PG.s[s.slug]?`drama/${encodeURIComponent(s.slug)}/`:`series.html?s=${encodeURIComponent(s.slug)}`,eUrl=e=>PG.e[e.id]?`episode/${e.id}/`:`watch.html?id=${e.id}`,cUrl=n=>`category.html?c=${slug(n)}`;
+const canon=(k,v)=>{if(!(PG[k]&&PG[k][v]))return;const u=location.origin+"/"+(k==="s"?"drama/"+encodeURIComponent(v):"episode/"+(typeof PG[k][v]==="string"?PG[k][v]:v))+"/";let l=$("link[rel=canonical]");if(l)l.href=u;meta("og:url",u,1);window.CU=u};
+const sUrl=s=>PG.s[s.slug]?`drama/${encodeURIComponent(s.slug)}/`:`series.html?s=${encodeURIComponent(s.slug)}`,eUrl=e=>PG.e[e.id]?`episode/${typeof PG.e[e.id]==="string"?PG.e[e.id]:e.id}/`:`watch.html?id=${e.id}`,cUrl=n=>`category.html?c=${slug(n)}`;
 const eTitle=(e,s)=>e.title||`${s.title} Episode ${e.number}`;
 const soon=e=>e&&e.release_at&&new Date(e.release_at)>new Date();
 const yt=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?`https://www.youtube.com/embed/${m[1]}`:u};
@@ -144,7 +144,7 @@ $("#ftr").innerHTML=`<footer class="ft"><div class="ftb"><span class="fl"><img s
 ${wa||S.telegram?`<div class="fcom"><h4>Community</h4><p>Follow official episode announcements in our community.</p><p class="fur">نئی اقساط کی اطلاعات کے لیے ہماری کمیونٹی جوائن کریں۔</p>${wa?`<a class="ftj" href="${esc(wa)}" target="_blank" rel="noopener"><span>Join ${esc(S.site_name)} Community</span>${ar}</a>`:""}${S.telegram?`<a class="ftj tg" href="${esc(S.telegram)}" target="_blank" rel="noopener"><span>Join on Telegram</span>${ar}</a>`:""}</div>`:""}
 ${soc?`<div class="fso">${soc}</div>`:""}
 ${S.email?`<p class="fmail">Support Email: <a href="mailto:${esc(S.email)}">${esc(S.email)}</a></p>`:""}${S.footer_text?`<p class="fmail">${esc(S.footer_text)}</p>`:""}
-<p class="fcp">© ${new Date().getFullYear()} ${esc(S.site_name)} Official. All rights reserved.</p><p class="fbd">Build 46</p></footer>`;
+<p class="fcp">© ${new Date().getFullYear()} ${esc(S.site_name)} Official. All rights reserved.</p><p class="fbd">Build 48</p></footer>`;
 }
 const share=()=>{if(!T("show_share"))return"";const u=encodeURIComponent(window.CU||location.href),t=encodeURIComponent(document.title);return`<div class="share"><a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a><a href="https://twitter.com/intent/tweet?url=${u}&text=${t}" target="_blank" rel="noopener">X</a><a href="https://wa.me/?text=${t}%20${u}" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/share/url?url=${u}&text=${t}" target="_blank" rel="noopener">Telegram</a></div>`};
 
@@ -183,8 +183,9 @@ ld(faqLd(qa));
 {const cd=$(".dh-cd[data-t]");if(cd){const u=()=>{const d=Math.floor((+cd.dataset.t-Date.now())/1e3);if(d<=0)return location.reload();cd.innerHTML=[[Math.floor(d/86400),"Days"],[Math.floor(d%86400/3600),"Hrs"],[Math.floor(d%3600/60),"Min"],[d%60,"Sec"]].map(x=>`<span><b>${pad(x[0])}</b>${x[1]}</span>`).join("")};u();setInterval(u,1000)}}
 }
 
+const epSlug=x=>{const q=sOf(x.series_id);return q?`${q.slug}-season-${x.season||1}-episode-${x.number}-with-urdu-subtitles`.toLowerCase():""};
 async function watch(){
-const e=EPS.find(x=>x.id===+qs.get("id")),s=e&&sOf(e.series_id);if(!e||!s)return missing();await fullEp(e);await fullSeries(s);
+const eq=qs.get("e"),e=EPS.find(x=>eq?epSlug(x)===eq:x.id===+qs.get("id")),s=e&&sOf(e.series_id);if(!e||!s)return missing();await fullEp(e);await fullSeries(s);
 const sib=eOf(s.id),i=sib.findIndex(x=>x.id===e.id),pv=sib[i-1],nx=sib[i+1],t=eTitle(e,s);
 const srv=[1,2,3,4].map(n=>({l:S["server"+n+"_label"]||"Server "+n,u:e["server"+n]})).filter(x=>x.u);
 const auto=`Watch ${t} online with Urdu subtitles on ${S.site_name} Official. Choose a server to play the episode on this page, and use the download buttons when they are available.\n\n${intro(s)}`;
